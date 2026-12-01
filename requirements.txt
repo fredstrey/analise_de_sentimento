@@ -1,0 +1,20 @@
+# Scripts locais (pasta scripts/) — pipeline v2
+#   pip install -r requirements.txt
+#
+# 1_baixar_comentarios.py        -> httpx
+# 2_montar_amostra.py / comum.py -> tiktoken, pandas, openpyxl (leitura dos golds)
+# 3_rotular_decisions.py         -> httpx, python-dotenv
+# 4_separar_treino_teste.py      -> pandas, scikit-learn
+# 5_avaliar_golds.py             -> torch (CPU basta), transformers, pandas, scikit-learn, openpyxl
+# 6_gerar_planilha_resultados.py -> pandas, openpyxl, scikit-learn
+#
+# Notebooks (Colab): ver requirements-notebook.txt
+
+httpx>=0.27
+python-dotenv>=1.0
+tiktoken>=0.7
+openpyxl>=3.1
+pandas>=2.0
+scikit-learn>=1.3
+torch>=2.3
+transformers>=4.40

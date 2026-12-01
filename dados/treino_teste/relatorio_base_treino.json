@@ -1,0 +1,75 @@
+{
+  "gerado_em": "2026-12-01T23:29:52+00:00",
+  "script": "scripts/4_separar_treino_teste.py",
+  "parametros": {
+    "classificado": "C:\\Users\\frede_fon1ekn\\Desktop\\analise de sentimento\\dados\\amostra\\amostra_v2_classificado.csv",
+    "amostra": "C:\\Users\\frede_fon1ekn\\Desktop\\analise de sentimento\\dados\\amostra\\amostra_v2.csv",
+    "saida": "C:\\Users\\frede_fon1ekn\\Desktop\\analise de sentimento\\dados\\treino_teste",
+    "conf_min": -1.0,
+    "nome_treino": "treino.csv",
+    "frac_teste": 0.15,
+    "balancear": false,
+    "seed": 42
+  },
+  "fonte_total": {
+    "total": 49995,
+    "negativo": 9575,
+    "neutro": 36585,
+    "positivo": 3835,
+    "por_subreddit": {
+      "brdev": {
+        "negativo": 8368,
+        "neutro": 27918,
+        "positivo": 2841
+      },
+      "datasciencebr": {
+        "negativo": 1207,
+        "neutro": 8667,
+        "positivo": 994
+      }
+    }
+  },
+  "teste_sem_filtro": {
+    "total": 7499,
+    "negativo": 1436,
+    "neutro": 5488,
+    "positivo": 575,
+    "por_subreddit": {
+      "brdev": {
+        "negativo": 1255,
+        "neutro": 4188,
+        "positivo": 426
+      },
+      "datasciencebr": {
+        "negativo": 181,
+        "neutro": 1300,
+        "positivo": 149
+      }
+    }
+  },
+  "descartados_do_treino_por_confianca": 0,
+  "treino": {
+    "total": 42496,
+    "negativo": 8139,
+    "neutro": 31097,
+    "positivo": 3260,
+    "por_subreddit": {
+      "brdev": {
+        "negativo": 7113,
+        "neutro": 23730,
+        "positivo": 2415
+      },
+      "datasciencebr": {
+        "negativo": 1026,
+        "neutro": 7367,
+        "positivo": 845
+      }
+    }
+  },
+  "anonimizacao_substituicoes": {
+    "mencao": 108,
+    "email": 58,
+    "telefone": 14,
+    "cpf": 1
+  }
+}

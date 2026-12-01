@@ -1,0 +1,21 @@
+# Segredos
+.env
+!.env.example
+
+# Dados com textos de usuários do Reddit (não publicar)
+dados/brutos/
+dados/amostra/
+dados/golds/
+
+# Logs e temporários
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Versão antiga (v1) e arquivos auxiliares da v2, mantidos só localmente
+old/
