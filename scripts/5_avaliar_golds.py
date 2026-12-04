@@ -36,6 +36,7 @@ ROT = ["negativo", "neutro", "positivo"]
 GOLDS = RAIZ / "dados" / "golds"
 ANOT = GOLDS / "anotacoes"
 SAIDA = RAIZ / "resultados" / "avaliacao_golds"
+API_GOLDS = GOLDS / "api_v2" / "golds_api_v2.csv"
 
 
 def limpar(v):
@@ -54,12 +55,25 @@ def carregar_gold_antigo():
     return g.reset_index(drop=True)
 
 
+def ic_kappa(y, p, reps=2000, seed=42):
+    """IC95% do kappa por bootstrap (reamostra os textos com reposição, percentis 2,5 e 97,5)."""
+    y, p = np.asarray(y), np.asarray(p)
+    rng = np.random.default_rng(seed)
+    ks = []
+    for _ in range(reps):
+        i = rng.integers(0, len(y), len(y))
+        if len(set(y[i]) | set(p[i])) > 1:
+            ks.append(cohen_kappa_score(y[i], p[i]))
+    return round(float(np.percentile(ks, 2.5)), 3), round(float(np.percentile(ks, 97.5)), 3)
+
+
 def metricas(ref, pred, nome):
     m = ref.isin(ROT) & pred.isin(ROT)
     y, p = ref[m], pred[m]
+    lo, hi = ic_kappa(y, p)
     return {"comparacao": nome, "n": int(m.sum()), "acuracia": round(accuracy_score(y, p), 3),
             "f1_macro": round(f1_score(y, p, average="macro", labels=ROT, zero_division=0), 3),
-            "kappa": round(cohen_kappa_score(y, p), 3),
+            "kappa": round(cohen_kappa_score(y, p), 3), "kappa_ic95_inf": lo, "kappa_ic95_sup": hi,
             "recall_neutro": round(((p == "neutro") & (y == "neutro")).sum() / max(1, (y == "neutro").sum()), 3),
             "pred_neg/neu/pos": "/".join(str(int((p == r).sum())) for r in ROT),
             "ref_neg/neu/pos": "/".join(str(int((y == r).sum())) for r in ROT)}
@@ -132,6 +146,10 @@ def main():
     textos = a.COMENTARIO.tolist() + b.COMENTARIO.tolist() + g.texto.tolist()
     p = prever(args.modelo, textos)
     a["modelo"], b["modelo"], g["modelo"] = p[:len(a)], p[len(a):len(a) + len(b)], p[len(a) + len(b):]
+    # rótulos da própria Decisions API (pergunta v2) nos golds: python scripts/3_rotular_decisions.py
+    #   dados/golds/api_v2/golds_entrada.csv --saida dados/golds/api_v2/golds_api_v2.csv (texto normalizado)
+    api = pd.read_csv(API_GOLDS).set_index("id").rotulo if API_GOLDS.exists() else pd.Series(dtype=str)
+    a["api"], b["api"], g["api"] = a.ID.map(api), b.ID.map(api), g.id.map(api)
 
     L = []
 
@@ -159,6 +177,19 @@ def main():
     add("A+B", pd.concat([s(a.GOLD), s(b.GOLD)]), pd.concat([s(a.modelo), s(b.modelo)]), "modelo x GOLD A+B")
     add("A+B+antigo", pd.concat([s(a.GOLD), s(b.GOLD), s(g.referencia)]),
         pd.concat([s(a.modelo), s(b.modelo), s(g.modelo)]), "modelo x todos os golds juntos")
+
+    if len(api):
+        for nome, d, c_ in (("A", a, ca), ("B", b, cb)):
+            add(nome, d.GOLD, d.api, f"API x GOLD {nome} (consenso + desempate)")
+            add(nome, c_.GOLD, c_.api, f"API x consenso {nome}")
+            add(nome, d.api, d.modelo, f"modelo x API {nome}")
+            dz = d[d.DESEMPATE.notna()]
+            add(nome, dz.DESEMPATE, dz.api, f"API x desempate {nome} (só divergentes, n={len(dz)})")
+        add("gold antigo", g.referencia, g.api, "API x gold antigo (consenso + desempate)")
+        add("gold antigo", g.api, g.modelo, "modelo x API gold antigo")
+        add("A+B", pd.concat([s(a.GOLD), s(b.GOLD)]), pd.concat([s(a.api), s(b.api)]), "API x GOLD A+B")
+        add("A+B+antigo", pd.concat([s(a.GOLD), s(b.GOLD), s(g.referencia)]),
+            pd.concat([s(a.api), s(b.api), s(g.api)]), "API x todos os golds juntos")
 
     t = pd.DataFrame(L)
     SAIDA.mkdir(parents=True, exist_ok=True)

@@ -142,6 +142,9 @@ em `dados/golds/anotacoes/desempate_professor_AB.xlsx`), sem acesso às prediç�
   professor polarizou mais (16 neg / 16 neu / 13 pos) e o modelo puxa para neutro. Só nos textos com consenso,
   o resultado é A 0,619 / 0,397 e B 0,775 / 0,584.
 - **Critério:** Bruna e Othon tratam conselho e encorajamento como positivo, e a pergunta v2 trata como neutro.
+- **API nos golds:** a própria Decisions API (pergunta v2) fica no mesmo patamar do modelo (kappa 0,343 no A e 0,478 no B),
+  então a destilação perdeu pouco. IC95% dos kappas por bootstrap (2.000 reamostragens) em `metricas_todos_cenarios.csv`.
+- **Independência:** o gold antigo foi usado na calibração da pergunta; o grupo A não participou dela.
 - **Tipo de erro:** o erro dominante é polo → neutro. Inversões entre negativo e positivo são raras.
 
 Os detalhes estão em `resultados/resultados_completos.xlsx`.

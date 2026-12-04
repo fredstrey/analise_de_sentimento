@@ -1,19 +1,31 @@
-﻿grupo,comparacao,n,acuracia,f1_macro,kappa,recall_neutro,pred_neg/neu/pos,ref_neg/neu/pos
-A,modelo x GOLD A (consenso + desempate),100,0.56,0.525,0.297,0.769,28/64/8,38/39/23
-A,modelo x consenso A (Bruna = Othon),84,0.619,0.574,0.397,0.903,22/56/6,34/31/19
-A,modelo x Bruna,100,0.65,0.613,0.442,0.895,28/64/8,40/38/22
-A,modelo x Othon,100,0.53,0.485,0.258,0.763,28/64/8,37/38/25
-A,Bruna x Othon,100,0.84,0.836,0.755,0.816,37/38/25,40/38/22
-B,modelo x GOLD B (consenso + desempate),100,0.67,0.574,0.435,0.822,37/59/4,39/45/16
-B,modelo x consenso B (Gabriela = Frederico),71,0.775,0.613,0.584,0.892,26/43/2,27/37/7
-B,modelo x Frederico,100,0.73,0.632,0.525,0.87,37/59/4,42/46/12
-B,modelo x Gabriela,97,0.67,0.515,0.4,0.778,35/58/4,30/54/13
-B,Gabriela x Frederico,97,0.732,0.693,0.551,0.685,40/45/12,30/54/13
-gold antigo,modelo x gold antigo (consenso + desempate),37,0.838,0.767,0.669,0.88,9/24/4,10/25/2
-gold antigo,modelo x Bruna,38,0.816,0.771,0.677,1.0,9/25/4,14/19/5
-gold antigo,modelo x Othon,39,0.846,0.77,0.675,0.889,9/26/4,10/27/2
-gold antigo,Bruna x Othon,38,0.816,0.75,0.667,1.0,10/26/2,14/19/5
-A,"modelo x desempate A (só divergentes, n=16)",16,0.25,0.261,-0.2,0.25,6/8/2,4/8/4
-B,"modelo x desempate B (só divergentes, n=29)",29,0.414,0.406,0.124,0.5,11/16/2,12/8/9
-A+B,modelo x GOLD A+B,200,0.615,0.554,0.364,0.798,65/123/12,77/84/39
-A+B+antigo,modelo x todos os golds juntos,237,0.65,0.584,0.405,0.817,74/147/16,87/109/41
+﻿grupo,comparacao,n,acuracia,f1_macro,kappa,kappa_ic95_inf,kappa_ic95_sup,recall_neutro,pred_neg/neu/pos,ref_neg/neu/pos
+A,modelo x GOLD A (consenso + desempate),100,0.56,0.525,0.297,0.153,0.445,0.769,28/64/8,38/39/23
+A,modelo x consenso A (Bruna = Othon),84,0.619,0.574,0.397,0.252,0.547,0.903,22/56/6,34/31/19
+A,modelo x Bruna,100,0.65,0.613,0.442,0.308,0.578,0.895,28/64/8,40/38/22
+A,modelo x Othon,100,0.53,0.485,0.258,0.114,0.405,0.763,28/64/8,37/38/25
+A,Bruna x Othon,100,0.84,0.836,0.755,0.637,0.863,0.816,37/38/25,40/38/22
+B,modelo x GOLD B (consenso + desempate),100,0.67,0.574,0.435,0.281,0.58,0.822,37/59/4,39/45/16
+B,modelo x consenso B (Gabriela = Frederico),71,0.775,0.613,0.584,0.417,0.746,0.892,26/43/2,27/37/7
+B,modelo x Frederico,100,0.73,0.632,0.525,0.373,0.672,0.87,37/59/4,42/46/12
+B,modelo x Gabriela,97,0.67,0.515,0.4,0.238,0.551,0.778,35/58/4,30/54/13
+B,Gabriela x Frederico,97,0.732,0.693,0.551,0.398,0.684,0.685,40/45/12,30/54/13
+gold antigo,modelo x gold antigo (consenso + desempate),37,0.838,0.767,0.669,0.403,0.892,0.88,9/24/4,10/25/2
+gold antigo,modelo x Bruna,38,0.816,0.771,0.677,0.457,0.867,1.0,9/25/4,14/19/5
+gold antigo,modelo x Othon,39,0.846,0.77,0.675,0.396,0.889,0.889,9/26/4,10/27/2
+gold antigo,Bruna x Othon,38,0.816,0.75,0.667,0.43,0.862,1.0,10/26/2,14/19/5
+A,"modelo x desempate A (só divergentes, n=16)",16,0.25,0.261,-0.2,-0.556,0.19,0.25,6/8/2,4/8/4
+B,"modelo x desempate B (só divergentes, n=29)",29,0.414,0.406,0.124,-0.136,0.381,0.5,11/16/2,12/8/9
+A+B,modelo x GOLD A+B,200,0.615,0.554,0.364,0.257,0.465,0.798,65/123/12,77/84/39
+A+B+antigo,modelo x todos os golds juntos,237,0.65,0.584,0.405,0.306,0.507,0.817,74/147/16,87/109/41
+A,API x GOLD A (consenso + desempate),100,0.59,0.538,0.343,0.202,0.487,0.821,28/65/7,38/39/23
+A,API x consenso A,84,0.655,0.606,0.453,0.303,0.594,0.903,24/54/6,34/31/19
+A,modelo x API A,100,0.8,0.745,0.6,0.437,0.752,0.846,28/64/8,28/65/7
+A,"API x desempate A (só divergentes, n=16)",16,0.25,0.14,-0.297,-0.512,-0.043,0.5,4/11/1,4/8/4
+B,API x GOLD B (consenso + desempate),100,0.69,0.645,0.478,0.33,0.625,0.8,35/57/8,39/45/16
+B,API x consenso B,71,0.775,0.732,0.599,0.407,0.765,0.838,24/41/6,27/37/7
+B,modelo x API B,100,0.85,0.793,0.718,0.572,0.838,0.895,37/59/4,35/57/8
+B,"API x desempate B (só divergentes, n=29)",29,0.483,0.463,0.227,-0.024,0.478,0.625,11/16/2,12/8/9
+gold antigo,API x gold antigo (consenso + desempate),37,0.73,0.709,0.429,0.092,0.717,0.8,9/25/3,10/25/2
+gold antigo,modelo x API gold antigo,44,0.841,0.738,0.678,0.427,0.87,0.897,11/29/4,11/29/4
+A+B,API x GOLD A+B,200,0.64,0.589,0.408,0.304,0.51,0.81,63/122/15,77/84/39
+A+B+antigo,API x todos os golds juntos,237,0.654,0.602,0.414,0.313,0.511,0.807,72/147/18,87/109/41
