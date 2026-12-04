@@ -5,7 +5,7 @@ comentários de **r/brdev** e **r/datasciencebr** (2022–2026). Os rótulos de 
 Com eles foram treinados modelos menores, avaliados contra **anotação humana** (gold sets).
 
 **Resultado principal:** o BERTimbau large ajustado ([fredstrey/Bertimbau-sentiment](https://huggingface.co/fredstrey/Bertimbau-sentiment))
-tem F1-macro de **0,778** na base de teste. Nos 237 textos anotados por pessoas, a acurácia é **0,722** e o kappa **0,514**.
+tem F1-macro de **0,778** na base de teste. Nos 237 textos anotados por pessoas, a acurácia é **0,650** e o kappa **0,405**.
 
 ---
 
@@ -125,21 +125,23 @@ bash scripts/pipeline.sh             # ou rode os passos um a um
 | **BERTimbau large ajustado** | todas as camadas, 3 épocas, lr 1e-5, 256 tokens | **0,778** | **0,860** |
 
 ### 6. Gold sets e avaliação (`5_avaliar_golds.py`)
-Cada texto tem dois anotadores. Quando eles divergem, vale um desempate com o critério da pergunta v2: o
-Frederico desempatou o gold antigo, e o Claude os grupos A e B. Em todos os casos o desempate escolheu o
-rótulo de um dos dois anotadores.
+Cada texto tem dois anotadores. Quando eles divergem (ou um deixou em branco), vale o desempate de um
+terceiro anotador humano: o Frederico no gold antigo e um professor orientador nos grupos A e B (45 casos,
+em `dados/golds/anotacoes/desempate_professor_AB.xlsx`), sem acesso às predições do modelo.
 
 | Conjunto | n | Anotadores (kappa entre eles) | BERTimbau v2: acurácia / kappa |
 |---|---|---|---|
 | Gold antigo | 37 | Bruna × Othon (0,667) | 0,838 / 0,669 |
-| Grupo A | 100 | Bruna × Othon (0,755) | 0,630 / 0,394 |
-| Grupo B | 100 | Gabriela × Frederico (0,551) | 0,770 / 0,590 |
-| **Todos** | **237** | — | **0,722 / 0,514** |
+| Grupo A | 100 | Bruna × Othon (0,755) | 0,560 / 0,297 |
+| Grupo B | 100 | Gabriela × Frederico (0,551) | 0,670 / 0,435 |
+| **Todos** | **237** | — | **0,650 / 0,405** |
 
 **O que isso mostra:**
-- **Gold antigo e grupo B:** o modelo concorda com o gold tanto quanto os anotadores concordam entre si.
-- **Grupo A:** o desempenho cai por diferença de critério. Bruna e Othon tratam conselho e encorajamento como
-  positivo, e a pergunta v2 trata como neutro.
+- **Gold antigo:** o modelo concorda com o gold tanto quanto os anotadores concordam entre si.
+- **Grupos A e B:** o modelo fica abaixo dos anotadores. A queda se concentra nos 45 casos desempatados, em que o
+  professor polarizou mais (16 neg / 16 neu / 13 pos) e o modelo puxa para neutro. Só nos textos com consenso,
+  o resultado é A 0,619 / 0,397 e B 0,775 / 0,584.
+- **Critério:** Bruna e Othon tratam conselho e encorajamento como positivo, e a pergunta v2 trata como neutro.
 - **Tipo de erro:** o erro dominante é polo → neutro. Inversões entre negativo e positivo são raras.
 
 Os detalhes estão em `resultados/resultados_completos.xlsx`.

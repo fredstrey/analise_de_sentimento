@@ -96,8 +96,8 @@ def tabela(cab, linhas, destaque=()):
 
 
 texto("Análise de sentimento — r/brdev e r/datasciencebr (v2): todas as métricas", bold=True, size=14, color="1F4E78")
-texto("Kappa = Cohen. Gold = rótulo dos dois anotadores quando concordam; nas divergências, desempate do Claude "
-      "(critério da pergunta v2).", italic=True, color="595959")
+texto("Kappa = Cohen. Gold = rótulo dos dois anotadores quando concordam; nas divergências, desempate de um "
+      "professor (terceiro anotador humano).", italic=True, color="595959")
 lin[0] += 1
 
 texto("1. Modelos na base de teste (7.499 textos, rótulos da Decisions API v2)", bold=True, size=12, color="1F4E78")
@@ -134,8 +134,7 @@ tabela(["Conjunto", "n", "Modelo × gold\nacurácia", "Modelo × gold\nkappa", "
 texto("3. BERTimbau v2 × cada anotador", bold=True, size=12, color="1F4E78")
 an = [("Bruna", "Gold antigo", "gold antigo", "modelo x Bruna"), ("Othon", "Gold antigo", "gold antigo", "modelo x Othon"),
       ("Bruna", "Grupo A", "A", "modelo x Bruna"), ("Othon", "Grupo A", "A", "modelo x Othon"),
-      ("Frederico", "Grupo B", "B", "modelo x Frederico"), ("Gabriela", "Grupo B", "B", "modelo x Gabriela"),
-      ("Claude (referência)", "Grupo A", "A", "modelo x Claude (100 textos)")]
+      ("Frederico", "Grupo B", "B", "modelo x Frederico"), ("Gabriela", "Grupo B", "B", "modelo x Gabriela")]
 tabela(["Anotador", "Conjunto", "n", "Acurácia", "Kappa", "F1-macro"],
        [[p_, c_, int(g(gr, cm).n), float(g(gr, cm).acuracia), float(g(gr, cm).kappa), float(g(gr, cm).f1_macro)]
         for p_, c_, gr, cm in an])
@@ -161,7 +160,8 @@ L = []
 for nome, gr, n1, n2 in [("Grupo A", "A", "Bruna", "Othon"), ("Grupo B", "B", "Gabriela", "Frederico")]:
     d = gp[(gp.grupo == gr) & gp.DESEMPATE.notna()]
     r = g(gr, f"modelo x desempate {gr} (só divergentes, n={len(d)})")
-    L.append([nome, len(d), f"{n1}: {int((d.DESEMPATE == d.anotador1).sum())} · {n2}: {int((d.DESEMPATE == d.anotador2).sum())}",
+    L.append([nome, len(d), f"{n1}: {int((d.DESEMPATE == d.anotador1).sum())} · {n2}: {int((d.DESEMPATE == d.anotador2).sum())}"
+              f" · outro: {int(((d.DESEMPATE != d.anotador1) & (d.DESEMPATE != d.anotador2)).sum())}",
               int(d.anotador1.isna().sum() + d.anotador2.isna().sum()), float(r.acuracia), float(r.kappa)])
 tabela(["Conjunto", "Casos\ndesempatados", "Desempate ficou com", "Um anotador\nem branco",
         "Modelo × desempate\nacurácia", "Modelo × desempate\nkappa"], L)
@@ -171,12 +171,13 @@ lin[0] += 1
 texto("Conclusões", bold=True, size=12, color="1F4E78")
 for t_ in [
     "• Na base de teste, o BERTimbau v2 é o melhor modelo (F1-macro 0,778).",
-    "• Gold antigo e grupo B: o modelo concorda com o gold tanto quanto os anotadores concordam entre si.",
-    "• Grupo A: o modelo fica bem abaixo dos humanos (kappa 0,394 × 0,755).",
-    "• Causa: o grupo A tem 21 positivos (quase todos conselhos/encorajamentos); o modelo previu 8 e jogou o resto para neutro.",
-    "• Bruna e Othon concordam que conselho útil/encorajamento é positivo; a pergunta v2 (rótulos de treino) considera neutro.",
-    "• Erros entre polos opostos são raros; o erro dominante é polo → neutro.",
-    "• Ressalva: os desempates do Claude seguem o critério v2, o que favorece levemente o modelo nos golds A e B."]:
+    "• Gold antigo: o modelo concorda com o gold tanto quanto os anotadores entre si (kappa 0,669 × 0,667).",
+    "• Grupos A e B (desempate do professor): o modelo fica abaixo dos humanos (kappa 0,297 × 0,755 e 0,435 × 0,551).",
+    "• Todos os golds juntos: acurácia 0,650, kappa 0,405 (moderado).",
+    "• Nos 45 desempates o professor tendeu a polarizar (13 positivos, 16 negativos, 16 neutros) e o modelo, treinado "
+    "com o critério v2, puxa esses casos limítrofes para neutro (kappa -0,200 no A e 0,124 no B, só divergentes).",
+    "• Nos textos com consenso dos dois anotadores, o resultado não muda (A 0,619/0,397; B 0,775/0,584).",
+    "• Erros entre polos opostos são raros; o erro dominante é polo → neutro (39 positivos no gold A+B, modelo previu 12)."]:
     texto(t_)
 
 ws.column_dimensions["A"].width = 40
@@ -206,18 +207,17 @@ dz = gp[gp.DESEMPATE.notna()].copy()
 dz["anotador 1"] = dz.grupo.map({"A": "Bruna", "B": "Gabriela"}) + ": " + dz.anotador1.fillna("(em branco)")
 dz["anotador 2"] = dz.grupo.map({"A": "Othon", "B": "Frederico"}) + ": " + dz.anotador2.fillna("(em branco)")
 dz = dz[["grupo", "ID", "anotador 1", "anotador 2", "DESEMPATE", "modelo"]] \
-    .rename(columns={"DESEMPATE": "DESEMPATE (Claude) = GOLD", "modelo": "BERTIMBAU_V2"})
-dz["modelo = desempate"] = dz["DESEMPATE (Claude) = GOLD"] == dz.BERTIMBAU_V2
+    .rename(columns={"DESEMPATE": "DESEMPATE (professor) = GOLD", "modelo": "BERTIMBAU_V2"})
+dz["modelo = desempate"] = dz["DESEMPATE (professor) = GOLD"] == dz.BERTIMBAU_V2
 w = aba("Desempates", dz)
 for r in range(2, w.max_row + 1):
     c = w.cell(r, dz.columns.get_loc("modelo = desempate") + 1)
     c.fill = PatternFill("solid", fgColor="C6EFCE" if c.value else "FFC7CE")
-    w.cell(r, dz.columns.get_loc("DESEMPATE (Claude) = GOLD") + 1).font = Font(bold=True)
+    w.cell(r, dz.columns.get_loc("DESEMPATE (professor) = GOLD") + 1).font = Font(bold=True)
 
 aba("Golds - métricas", gm)
 cols = ["ID", "anotador1", "anotador2", "DESEMPATE", "GOLD", "consenso", "modelo"]
-a = gp[gp.grupo == "A"][cols + ["claude"]].rename(columns={"anotador1": "BRUNA", "anotador2": "OTHON",
-                                                            "claude": "CLAUDE", "modelo": "BERTIMBAU_V2"})
+a = gp[gp.grupo == "A"][cols].rename(columns={"anotador1": "BRUNA", "anotador2": "OTHON", "modelo": "BERTIMBAU_V2"})
 b = gp[gp.grupo == "B"][cols].rename(columns={"anotador1": "GABRIELA", "anotador2": "FREDERICO", "modelo": "BERTIMBAU_V2"})
 for nome, df in [("Predições grupo A", a), ("Predições grupo B", b)]:
     df = df.assign(acertou=df.GOLD == df.BERTIMBAU_V2)

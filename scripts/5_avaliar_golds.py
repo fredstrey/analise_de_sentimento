@@ -5,10 +5,10 @@ Anotadores (dados/golds/anotacoes/)
   grupo A: Bruna (grupo_A_bruna.xlsx, PESSOA 1) e Othon (grupo_A_othon.csv, PESSOA 2)
   grupo B: Gabriela (PESSOA 1) e Frederico (coluna Frederico) em grupo_B_gabriela_frederico.xlsx
   gold antigo: dados/golds/gold_antigo_bruna_othon.xlsx (BRUNA, OTHON e DESEMPATE (FREDERICO))
+  desempate dos grupos A e B: dados/golds/anotacoes/desempate_professor_AB.xlsx (abas Divergencias_Grupo_A/B)
 Gold = rótulo dos dois anotadores quando concordam; quando divergem (ou um está em branco),
-vale o DESEMPATE, feito pelo Claude com o critério da pergunta v2 (tom do autor; conselho/opinião/relato
-sem emoção explícita = neutro; deboche/sarcasmo hostil = negativo; encorajamento caloroso = positivo).
-No grupo A, o desempate usa os rótulos que o Claude fez nos 100 textos ANTES de ver os da Bruna.
+vale o DESEMPATE, feito por um professor orientador (terceiro anotador humano) sem ver as predições do modelo.
+O desempate pode ser um rótulo diferente dos dois anotadores.
 
 Saídas: dados/golds/grupo_A_gold.xlsx, dados/golds/grupo_B_gold.xlsx,
         resultados/avaliacao_golds/metricas_todos_cenarios.csv, predicoes_grupos_AB.csv
@@ -64,23 +64,20 @@ def metricas(ref, pred, nome):
             "pred_neg/neu/pos": "/".join(str(int((p == r).sum())) for r in ROT),
             "ref_neg/neu/pos": "/".join(str(int((y == r).sum())) for r in ROT)}
 
-M = {"NEG": "negativo", "NEU": "neutro", "NEUTRO": "neutro", "POS": "positivo"}
-C = {"N": "negativo", "U": "neutro", "P": "positivo"}
+M = {"NEG": "negativo", "NEGATIVO": "negativo", "NEU": "neutro", "NEUTRO": "neutro",
+     "POS": "positivo", "POSITIVO": "positivo"}
 
 
 def lim(v):
     return M.get(str(v).strip().upper()) if pd.notna(v) and str(v).strip() else None
 
 
-# Rótulos do Claude nos 100 textos do grupo A, na ordem do arquivo (N=neg, U=neutro, P=pos)
-CLAUDE_A = ("N N U U U N U N U N U U U U U U N P U U N N U U N U U U N U U U N U U U N U U N U N U U N P P U U P "
-            "U U U N U U P U U N N U N N N U U N N U N U P N U P U N N P N U U P U U U N U N U N U N U N U U U U").split()
-# Desempate do Claude no grupo B (só textos com divergência ou um rótulo em branco)
-DESEMPATE_B = {"p229ca3": "N", "p2uqq8n": "U", "p3ixh4x": "U", "p21vla0": "N", "p25lzr5": "N", "p2yrlme": "N",
-               "p3ius4l": "U", "p3m80b4": "N", "p22eyny": "U", "p2294z3": "U", "p2v7yrv": "U", "p3gvuwc": "U",
-               "o2w17ns": "N", "p23b11t": "P", "o2vmir7": "U", "p42fsdu": "N", "p1xtonr": "N", "p3qjwz1": "U",
-               "p3wvx4q": "U", "p3py3q2": "P", "ohakj89": "U", "o6cnbik": "N", "p3w1p30": "N", "p3hkamf": "P",
-               "p27i20q": "P", "p38o51g": "N", "p3r0f94": "N", "ocbnbqz": "N", "p2fk38q": "N"}
+def carregar_desempates(aba):
+    """{ID: rótulo} do desempate do professor (só os textos com divergência ou um rótulo em branco)."""
+    d = pd.read_excel(ANOT / "desempate_professor_AB.xlsx", sheet_name=aba)
+    out = {str(i).strip(): lim(r) for i, r in zip(d.ID, d.DESEMPATE)}
+    assert all(out.values()), f"desempate em branco ou inválido em {aba}"
+    return out
 SNAP_LOCAL = (Path.home() / ".cache/huggingface/hub/models--fredstrey--Bertimbau-sentiment/snapshots"
               / "f1f0adc1d3df2b6c8914b183ce85c4bdc2aab719")  # pesos idênticos à tag v2-50k (sha256 535de265…)
 
@@ -90,23 +87,20 @@ def montar_golds():
     ot = pd.read_csv(ANOT / "grupo_A_othon.csv")
     assert br.ID.tolist() == ot.ID.tolist()
     a = pd.DataFrame({"ID": br.ID, "COMENTARIO": br.COMENTARIO, "a1": br["PESSOA 1"].map(lim),
-                      "a2": ot["PESSOA 2"].map(lim), "claude": [C[x] for x in CLAUDE_A]})
-    a["DESEMPATE"] = np.where(a.a1 != a.a2, a.claude, None)
-
+                      "a2": ot["PESSOA 2"].map(lim)})
     b0 = pd.read_excel(ANOT / "grupo_B_gabriela_frederico.xlsx", sheet_name="Grupo B")
     b = pd.DataFrame({"ID": b0.ID, "COMENTARIO": b0.COMENTARIO, "a1": b0["PESSOA 1"].map(lim),
-                      "a2": b0["Frederico"].map(lim), "claude": None})
-    precisa = (b.a1 != b.a2) | b.a1.isna() | b.a2.isna()
-    assert set(b.ID[precisa]) == set(DESEMPATE_B), "desempates do grupo B desatualizados"
-    b["DESEMPATE"] = b.ID.map(lambda i: C[DESEMPATE_B[i]] if i in DESEMPATE_B else None)
+                      "a2": b0["Frederico"].map(lim)})
 
-    for d in (a, b):
+    for d, aba in ((a, "Divergencias_Grupo_A"), (b, "Divergencias_Grupo_B")):
+        des = carregar_desempates(aba)
+        precisa = (d.a1 != d.a2) | d.a1.isna() | d.a2.isna()
+        assert set(d.ID[precisa]) == set(des), f"desempates de {aba} não batem com as divergências"
+        d["DESEMPATE"] = d.ID.map(des)
         d["GOLD"] = np.where(d.DESEMPATE.notna(), d.DESEMPATE, d.a1)
         d["consenso"] = d.a1.notna() & (d.a1 == d.a2)
-    a.rename(columns={"a1": "BRUNA", "a2": "OTHON", "claude": "CLAUDE"}) \
-        .to_excel(GOLDS / "grupo_A_gold.xlsx", index=False)
-    b.drop(columns="claude").rename(columns={"a1": "GABRIELA", "a2": "FREDERICO"}) \
-        .to_excel(GOLDS / "grupo_B_gold.xlsx", index=False)
+    a.rename(columns={"a1": "BRUNA", "a2": "OTHON"}).to_excel(GOLDS / "grupo_A_gold.xlsx", index=False)
+    b.rename(columns={"a1": "GABRIELA", "a2": "FREDERICO"}).to_excel(GOLDS / "grupo_B_gold.xlsx", index=False)
     return a, b
 
 
@@ -149,10 +143,7 @@ def main():
     add("A", ca.GOLD, ca.modelo, "modelo x consenso A (Bruna = Othon)")
     add("A", a.a1, a.modelo, "modelo x Bruna")
     add("A", a.a2, a.modelo, "modelo x Othon")
-    add("A", a.claude, a.modelo, "modelo x Claude (100 textos)")
     add("A", a.a1, a.a2, "Bruna x Othon")
-    add("A", a.a1, a.claude, "Bruna x Claude")
-    add("A", a.a2, a.claude, "Othon x Claude")
     add("B", b.GOLD, b.modelo, "modelo x GOLD B (consenso + desempate)")
     add("B", cb.GOLD, cb.modelo, "modelo x consenso B (Gabriela = Frederico)")
     add("B", b.a2, b.modelo, "modelo x Frederico")
