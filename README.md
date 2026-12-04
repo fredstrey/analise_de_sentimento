@@ -148,7 +148,7 @@ Os detalhes estão em `resultados/resultados_completos.xlsx`.
 
 ## Limitações
 - **Rótulos de treino:** são silver labels gerados por um modelo, e o classificador herda o critério da pergunta v2.
-- **Gold pequeno:** são 237 textos válidos, só 34 deles positivos. Os anotadores divergem no limite do neutro e
+- **Gold pequeno:** são 237 textos válidos, só 41 deles positivos. Os anotadores divergem no limite do neutro e
   não houve um guia de anotação comum.
 - **Relatos e sarcasmo:** relatos de eventos sem emoção explícita e sarcasmo curto (sem o post como contexto)
   tendem a sair neutro.
